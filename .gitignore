@@ -1,0 +1,25 @@
+# Router backups and exports
+*.backup
+*.rsc
+
+# Secrets
+*.pem
+*.key
+id_*
+.env
+.vault_pass*
+
+# Raw logs and captures
+*.log
+*.evtx
+*.pcap
+*.pcapng
+
+# VM images
+*.iso
+*.ova
+*.vdi
+
+#IDE
+.idea/
+*.iml
