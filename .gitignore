@@ -22,4 +22,9 @@ id_*
 
 #IDE
 .idea/
-*.iml
+
+#OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
