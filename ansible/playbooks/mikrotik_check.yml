@@ -9,6 +9,7 @@
           - /system resource print
           - /ip firewall filter print where comment~"lab:"
       register: mikrotik_check_result
+      changed_when: false
 
     - name: Show the output
       ansible.builtin.debug:
