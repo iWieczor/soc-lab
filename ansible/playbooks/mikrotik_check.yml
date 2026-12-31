@@ -1,0 +1,15 @@
+---
+- name: Check read-only access to MikroTik
+  hosts: mikrotik
+  gather_facts: false
+  tasks:
+    - name: Read system details and lab firewall rules
+      community.routeros.command:
+        commands:
+          - /system resource print
+          - /ip firewall filter print where comment~"lab:"
+      register: mikrotik_check_result
+
+    - name: Show the output
+      ansible.builtin.debug:
+        var: mikrotik_check_result.stdout_lines

@@ -29,3 +29,7 @@ id_*
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# Ansible
+.venv/
+.collections/
