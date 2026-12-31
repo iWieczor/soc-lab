@@ -1,0 +1,28 @@
+---
+# Hosts allowed to manage the router
+mikrotik_admin_laptop: 192.168.0.31/32
+mikrotik_main_pc: 192.168.0.199/32
+
+# Unencrypted services stay disabled
+mikrotik_services:
+  - name: telnet
+    disabled: true
+  - name: ftp
+    disabled: true
+  - name: www
+    disabled: true
+  - name: www-ssl
+    disabled: true
+  - name: api
+    disabled: true
+  - name: ssh
+    disabled: false
+    address: "{{ mikrotik_admin_laptop }}"
+  - name: winbox
+    disabled: false
+    address: "{{ mikrotik_admin_laptop }},{{ mikrotik_main_pc }}"
+  - name: api-ssl
+    disabled: false
+    address: "{{ mikrotik_admin_laptop }}"
+    certificate: soc-mikrotik
+    tls-version: only-1.2
