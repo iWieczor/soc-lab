@@ -1,0 +1,35 @@
+name: Ansible
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        # ansible.cfg works only from this directory
+        working-directory: ansible
+    env:
+      # Linting does not decrypt secrets, so CI gets a fake password
+      ANSIBLE_VAULT_PASSWORD_FILE: /tmp/vault_pass_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create a fake Vault password
+        run: echo "not-a-real-password" > "$ANSIBLE_VAULT_PASSWORD_FILE"
+
+      - name: Install Ansible and collections
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/ansible-galaxy" collection install -r requirements.yml
+
+      - name: Run ansible-lint
+        run: ansible-lint --offline
