@@ -8,10 +8,12 @@ be a tight fit, so the router stays on the long-term 6.49 release.
 Cost: RouterOS 6 accepts only RSA keys with SHA-1 signatures. The exception
 is limited to this one host in the SSH and Ansible configuration.
 
-## The main PC keeps access to the router and Wazuh
+## The main PC keeps access to the router only
 
 It is a backup way in if the admin laptop fails. The firewall allows only
-WinBox on the router, and SSH and HTTPS on Wazuh.
+WinBox on the router. It has no access to Wazuh, because it also runs the
+virtual machines used for attacks. The backup way in to Wazuh is a monitor
+and keyboard.
 
 Risk: the PC also runs the lab virtual machines. Passwords are not saved on
 it, and clipboard and folder sharing stay off during attacks.
