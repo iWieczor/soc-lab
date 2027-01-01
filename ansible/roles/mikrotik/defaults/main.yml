@@ -31,3 +31,9 @@ mikrotik_services:
     address: "{{ mikrotik_admin_laptop }}/32"
     certificate: soc-mikrotik
     tls-version: only-1.2
+
+# Lab network. Static addresses stay below the DHCP range.
+mikrotik_lab_network: 10.50.0.0/24
+mikrotik_lab_gateway: 10.50.0.1
+mikrotik_lab_dhcp_range: 10.50.0.100-10.50.0.199
+mikrotik_lab_dns_server: "{{ mikrotik_lab_gateway }}"

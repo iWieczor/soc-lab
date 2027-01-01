@@ -1,0 +1,74 @@
+---
+- name: Configure the router address in the lab
+  community.routeros.api_modify:
+    path: ip address
+    data:
+      - address: "{{ mikrotik_lab_gateway }}/24"
+        interface: bridge
+        comment: defconf
+    handle_absent_entries: remove
+
+- name: Get the WAN address from the home router
+  community.routeros.api_modify:
+    path: ip dhcp-client
+    data:
+      - interface: ether1
+        disabled: false
+        comment: defconf
+    handle_absent_entries: remove
+
+- name: Configure the DHCP address range
+  community.routeros.api_modify:
+    path: ip pool
+    data:
+      - name: default-dhcp
+        ranges: "{{ mikrotik_lab_dhcp_range }}"
+    handle_absent_entries: remove
+
+- name: Configure the DHCP server
+  community.routeros.api_modify:
+    path: ip dhcp-server
+    data:
+      - name: defconf
+        interface: bridge
+        address-pool: default-dhcp
+        disabled: false
+    handle_absent_entries: remove
+
+- name: Configure the settings sent to DHCP clients
+  community.routeros.api_modify:
+    path: ip dhcp-server network
+    data:
+      - address: "{{ mikrotik_lab_network }}"
+        gateway: "{{ mikrotik_lab_gateway }}"
+        dns-server: "{{ mikrotik_lab_dns_server }}"
+        comment: defconf
+    handle_absent_entries: remove
+
+- name: Configure the DNS resolver
+  community.routeros.api_modify:
+    path: ip dns
+    data:
+      - allow-remote-requests: true
+
+- name: Configure static DNS records
+  community.routeros.api_modify:
+    path: ip dns static
+    data:
+      - name: router.lan
+        address: "{{ mikrotik_lab_gateway }}"
+        comment: defconf
+    handle_absent_entries: remove
+    handle_entries_content: remove_as_much_as_possible
+
+- name: Disable Wi-Fi
+  community.routeros.api_find_and_modify:
+    path: interface wireless
+    find:
+      name: "{{ item }}"
+    values:
+      disabled: true
+    require_matches_min: 1
+  loop:
+    - wlan1
+    - wlan2
