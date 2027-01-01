@@ -1,0 +1,109 @@
+---
+# All private networks, including the home network
+mikrotik_address_lists:
+  - list: private-nets
+    address: 10.0.0.0/8
+  - list: private-nets
+    address: 172.16.0.0/12
+  - list: private-nets
+    address: 192.168.0.0/16
+
+# Complete filter table. The router reads rules from top to bottom and applies
+# the first match, so the order here matters. Rules missing from this list are
+# removed from the router.
+mikrotik_firewall_filter:
+  # Traffic to the router itself
+  - chain: input
+    action: accept
+    connection-state: established,related,untracked
+    comment: "defconf: accept established,related,untracked"
+  - chain: input
+    action: drop
+    connection-state: invalid
+    comment: "defconf: drop invalid"
+  - chain: input
+    action: accept
+    protocol: icmp
+    comment: "defconf: accept ICMP"
+  - chain: input
+    action: accept
+    dst-address: 127.0.0.1
+    comment: "defconf: accept to local loopback (for CAPsMAN)"
+  - chain: input
+    action: accept
+    protocol: tcp
+    src-address: "{{ mikrotik_admin_laptop }}"
+    in-interface-list: WAN
+    dst-port: 22,8291,8729
+    comment: "lab: laptop to MikroTik"
+  - chain: input
+    action: accept
+    protocol: tcp
+    src-address: "{{ mikrotik_main_pc }}"
+    in-interface-list: WAN
+    dst-port: "8291"
+    comment: "lab: PC to WinBox"
+  - chain: input
+    action: drop
+    in-interface-list: "!LAN"
+    comment: "defconf: drop all not coming from LAN"
+
+  # Traffic through the router
+  # Must stay above "accept established" to cut ongoing connections as well
+  - chain: forward
+    action: drop
+    dst-address-list: "!private-nets"
+    in-interface-list: LAN
+    out-interface-list: WAN
+    disabled: "{{ not (mikrotik_internet_kill_switch | bool) }}"
+    comment: "lab: internet kill switch"
+  - chain: forward
+    action: accept
+    ipsec-policy: in,ipsec
+    comment: "defconf: accept in ipsec policy"
+  - chain: forward
+    action: accept
+    ipsec-policy: out,ipsec
+    comment: "defconf: accept out ipsec policy"
+  - chain: forward
+    action: fasttrack-connection
+    connection-state: established,related
+    comment: "defconf: fasttrack"
+  - chain: forward
+    action: accept
+    connection-state: established,related,untracked
+    comment: "defconf: accept established,related, untracked"
+  - chain: forward
+    action: drop
+    connection-state: invalid
+    comment: "defconf: drop invalid"
+  - chain: forward
+    action: accept
+    protocol: tcp
+    src-address: "{{ mikrotik_admin_laptop }}"
+    dst-address: "{{ mikrotik_wazuh_server }}"
+    in-interface-list: WAN
+    dst-port: 22,443
+    comment: "lab: laptop to Wazuh"
+  - chain: forward
+    action: accept
+    protocol: tcp
+    src-address: "{{ mikrotik_main_pc }}"
+    dst-address: "{{ mikrotik_wazuh_server }}"
+    in-interface-list: WAN
+    dst-port: 22,443
+    comment: "lab: PC to Wazuh"
+  - chain: forward
+    action: drop
+    connection-state: new
+    connection-nat-state: "!dstnat"
+    in-interface-list: WAN
+    comment: "defconf: drop all from WAN not DSTNATed"
+  - chain: forward
+    action: drop
+    dst-address-list: private-nets
+    in-interface-list: LAN
+    out-interface-list: WAN
+    log: true
+    log-prefix: LAB-TO-HOME
+    comment: "lab: block home network"

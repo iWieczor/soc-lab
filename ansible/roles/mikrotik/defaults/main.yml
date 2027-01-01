@@ -1,7 +1,12 @@
 ---
 # Hosts allowed to manage the router
-mikrotik_admin_laptop: 192.168.0.31/32
-mikrotik_main_pc: 192.168.0.199/32
+mikrotik_admin_laptop: 192.168.0.31
+mikrotik_main_pc: 192.168.0.199
+
+mikrotik_wazuh_server: 10.50.0.10
+
+# Cuts the lab off from the internet, for example during attacks
+mikrotik_internet_kill_switch: false
 
 # Unencrypted services stay disabled
 mikrotik_services:
@@ -17,12 +22,12 @@ mikrotik_services:
     disabled: true
   - name: ssh
     disabled: false
-    address: "{{ mikrotik_admin_laptop }}"
+    address: "{{ mikrotik_admin_laptop }}/32"
   - name: winbox
     disabled: false
-    address: "{{ mikrotik_admin_laptop }},{{ mikrotik_main_pc }}"
+    address: "{{ mikrotik_admin_laptop }}/32,{{ mikrotik_main_pc }}/32"
   - name: api-ssl
     disabled: false
-    address: "{{ mikrotik_admin_laptop }}"
+    address: "{{ mikrotik_admin_laptop }}/32"
     certificate: soc-mikrotik
     tls-version: only-1.2
