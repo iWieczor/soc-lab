@@ -86,14 +86,6 @@ mikrotik_firewall_filter:
     dst-port: 22,443
     comment: "lab: laptop to Wazuh"
   - chain: forward
-    action: accept
-    protocol: tcp
-    src-address: "{{ mikrotik_main_pc }}"
-    dst-address: "{{ mikrotik_wazuh_server }}"
-    in-interface-list: WAN
-    dst-port: 22,443
-    comment: "lab: PC to Wazuh"
-  - chain: forward
     action: drop
     connection-state: new
     connection-nat-state: "!dstnat"
