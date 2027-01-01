@@ -20,3 +20,18 @@ it, and clipboard and folder sharing stay off during attacks.
 
 My earlier project, wazuh-gcp, runs on 4.14. This lab uses 5.0 to learn the
 new detection model based on Sigma rules.
+
+## Ubuntu 24.04 for the Wazuh server
+
+Wazuh 5 supports both 24.04 and 26.04. The older LTS is better known and
+matches my wazuh-gcp project, so only one major component is new at a time.
+
+## SSH with keys only
+
+Password and root logins are off on the Wazuh server. If the laptop key is
+lost, the way back in is a monitor and keyboard connected to the server.
+
+## The domain will be lab.internal
+
+The .internal suffix is reserved for private networks. The .local suffix
+conflicts with multicast DNS.
