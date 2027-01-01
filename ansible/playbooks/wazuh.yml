@@ -1,0 +1,6 @@
+---
+- name: Configure the Wazuh server
+  hosts: wazuh
+  become: true
+  roles:
+    - role: ubuntu_baseline

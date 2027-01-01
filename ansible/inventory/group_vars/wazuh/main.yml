@@ -1,0 +1,4 @@
+---
+ansible_user: igr
+ansible_ssh_private_key_file: ~/.ssh/id_ed25519_soc_wazuh
+ansible_python_interpreter: /usr/bin/python3
