@@ -1,0 +1,5 @@
+---
+- name: Configure management services
+  community.routeros.api_modify:
+    path: ip service
+    data: "{{ mikrotik_services }}"

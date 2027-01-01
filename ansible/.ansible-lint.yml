@@ -1,0 +1,10 @@
+---
+profile: production
+
+exclude_paths:
+  - .collections/
+  - .venv/
+
+# Connection options come from module_defaults, which this rule does not see
+skip_list:
+  - args[module]
