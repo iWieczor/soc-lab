@@ -1,0 +1,22 @@
+# Decisions
+
+## RouterOS 6 stays
+
+The hAP ac lite has 16 MB of flash, about 3 MB of it free. RouterOS 7 would
+be a tight fit, so the router stays on the long-term 6.49 release.
+
+Cost: RouterOS 6 accepts only RSA keys with SHA-1 signatures. The exception
+is limited to this one host in the SSH and Ansible configuration.
+
+## The main PC keeps access to the router and Wazuh
+
+It is a backup way in if the admin laptop fails. The firewall allows only
+WinBox on the router, and SSH and HTTPS on Wazuh.
+
+Risk: the PC also runs the lab virtual machines. Passwords are not saved on
+it, and clipboard and folder sharing stay off during attacks.
+
+## Wazuh 5 instead of 4.14
+
+My earlier project, wazuh-gcp, runs on 4.14. This lab uses 5.0 to learn the
+new detection model based on Sigma rules.
