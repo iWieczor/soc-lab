@@ -27,3 +27,6 @@
     path: ip ssh
     data:
       - strong-crypto: true
+
+- name: Configure the lab network
+  ansible.builtin.import_tasks: network.yml
