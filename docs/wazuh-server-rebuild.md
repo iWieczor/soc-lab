@@ -45,3 +45,13 @@ The installer also creates a 4 GB swap file.
 1. Run `ansible-playbook playbooks/wazuh.yml -K` from the `ansible` directory.
 2. Run it again. It must show `changed=0`.
 3. Check that `ssh -o PubkeyAuthentication=no soc-wazuh` is refused.
+
+## Log in to Wazuh
+
+The playbook also installs Wazuh. The installer log is in
+`/var/log/wazuh-install.log`.
+
+1. Read the generated `admin` password on the server. It is in
+   `/etc/wazuh-indexer/export/credentials.env`, readable only by root.
+2. Save it in the password manager, never in this repository.
+3. Open `https://10.50.0.10` on the laptop and log in as `admin`.
