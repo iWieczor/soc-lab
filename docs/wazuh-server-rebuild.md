@@ -3,14 +3,27 @@
 Use this after replacing the disk or reinstalling the system. Installation
 erases the whole disk.
 
+## Check the BIOS settings
+
+Press F10 during startup.
+
+- Legacy Support: Disabled
+- Secure Boot: Enabled
+- After Power Loss: On
+- Integrated Graphics: Force, with UMA Frame Buffer Size set to 256M. The
+  Auto setting reserves 1 GB of RAM for graphics.
+
 ## Install Ubuntu Server 24.04
 
 1. Verify the ISO signature and checksum, then write it to a USB drive.
-2. Connect the server to one of ports 2-5 on the router and boot in UEFI mode.
+2. Connect the server to one of ports 2-5 on the router. Press F9 during
+   startup and choose the USB drive.
 3. Set the static address 10.50.0.10/24, with 10.50.0.1 as gateway and DNS.
 4. Use the entire disk with LVM and without encryption.
 5. Increase `ubuntu-lv` to its maximum size. The default is about half the disk.
 6. Set the server name to `soc-wazuh` and install the OpenSSH server.
+
+The installer also creates a 4 GB swap file.
 
 ## Allow the laptop key
 
@@ -19,6 +32,13 @@ erases the whole disk.
    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
 3. Run `ssh-copy-id -i ~/.ssh/id_ed25519_soc_wazuh.pub igr@10.50.0.10` and
    compare the fingerprint.
+4. Check that `~/.ssh/config` on the laptop contains:
+
+       Host soc-wazuh
+           HostName 10.50.0.10
+           User igr
+           IdentityFile ~/.ssh/id_ed25519_soc_wazuh
+           IdentitiesOnly yes
 
 ## Apply the configuration
 
