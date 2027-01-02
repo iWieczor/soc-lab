@@ -55,3 +55,22 @@ The playbook also installs Wazuh. The installer log is in
    `/etc/wazuh-indexer/export/credentials.env`, readable only by root.
 2. Save it in the password manager, never in this repository.
 3. Open `https://10.50.0.10` on the laptop and log in as `admin`.
+
+## Apply the retention policies to existing indexes
+
+Ansible sets the policies for new indexes only. After the first installation
+or a retention change, run these requests once in Dev Tools:
+
+    POST _plugins/_ism/change_policy/.ds-wazuh-events-raw-v5-*
+    {"policy_id": "stream-raw-events-policy"}
+
+    POST _plugins/_ism/change_policy/.ds-wazuh-events-v5-*
+    {"policy_id": "stream-events-policy"}
+
+    POST _plugins/_ism/change_policy/.ds-wazuh-findings-v5-*
+    {"policy_id": "stream-findings-policy"}
+
+Do not restart the server until this request shows "Managed by Ansible" for
+every index. It can take up to an hour:
+
+    GET _plugins/_ism/explain/.ds-wazuh-*-v5-*?show_policy=true&filter_path=*.policy.description

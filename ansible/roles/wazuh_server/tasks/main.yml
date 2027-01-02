@@ -17,3 +17,26 @@
     creates: /usr/share/wazuh-dashboard
   async: 3600
   poll: 15
+
+- name: Write the retention policies
+  ansible.builtin.template:
+    src: retention-policy.json.j2
+    dest: "/etc/wazuh-indexer/wazuh-indexer-setup/{{ item.policy }}.json"
+    owner: root
+    group: wazuh-indexer
+    mode: "0640"
+    validate: python3 -m json.tool %s /dev/null
+  loop: "{{ wazuh_server_retention }}"
+  loop_control:
+    label: "{{ item.policy }}"
+  notify: Restart the Wazuh indexer
+
+- name: Use the retention policies instead of the defaults
+  ansible.builtin.lineinfile:
+    path: /etc/wazuh-indexer/wazuh-indexer-setup/setup.yml
+    regexp: '^#?policies\.{{ item.policy }}\.custom:'
+    line: "policies.{{ item.policy }}.custom: true"
+  loop: "{{ wazuh_server_retention }}"
+  loop_control:
+    label: "{{ item.policy }}"
+  notify: Restart the Wazuh indexer
