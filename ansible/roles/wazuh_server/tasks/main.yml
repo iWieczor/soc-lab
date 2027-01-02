@@ -1,0 +1,19 @@
+---
+# A file with a different checksum stops the play before anything runs
+- name: Download the Wazuh installer
+  ansible.builtin.get_url:
+    url: "{{ wazuh_server_installer_url }}"
+    dest: /root/wazuh-install.sh
+    checksum: "sha256:{{ wazuh_server_installer_sha256 }}"
+    owner: root
+    group: root
+    mode: "0700"
+
+# Runs in the background on the server, so a lost connection does not stop it
+- name: Install the Wazuh indexer, manager and dashboard
+  ansible.builtin.command:
+    cmd: bash /root/wazuh-install.sh -a -id
+    chdir: /root
+    creates: /usr/share/wazuh-dashboard
+  async: 3600
+  poll: 15
