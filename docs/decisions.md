@@ -37,3 +37,10 @@ lost, the way back in is a monitor and keyboard connected to the server.
 
 The .internal suffix is reserved for private networks. The .local suffix
 conflicts with multicast DNS.
+
+## Events stay for 30 days, findings for 90
+
+By default Wazuh deletes old data only after an index reaches 20 GB, which
+may never happen in a small lab. Indexes now also roll over by age: every
+7 days for events and every 30 days for findings. Daily rollover would create
+too many small indexes for this server.

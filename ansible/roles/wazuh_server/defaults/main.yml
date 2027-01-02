@@ -3,3 +3,23 @@
 wazuh_server_version: 5.0.0
 wazuh_server_installer_sha256: 9f65bb1e62df533bfcefae31de4208a1457b2e8cd095822b13c4fcbfc0a91073
 wazuh_server_installer_url: "https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-{{ wazuh_server_version }}.sh"
+
+# Indexes are deleted whole, so a new one starts after "rollover" and the old one
+# is deleted at "delete", counted from its creation. Events stay for at least
+# "delete" minus "rollover": 30 days for events and 90 days for findings.
+wazuh_server_retention:
+  - policy: stream-raw-events-policy
+    stream: wazuh-events-raw-v5
+    rollover: 7d
+    delete: 37d
+  - policy: stream-events-policy
+    stream: wazuh-events-v5
+    rollover: 7d
+    delete: 37d
+  - policy: stream-findings-policy
+    stream: wazuh-findings-v5
+    rollover: 30d
+    delete: 120d
+
+# Time of the last retention change, from "date +%s000". Never in the future.
+wazuh_server_retention_updated: 1798848000000

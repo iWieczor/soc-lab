@@ -5,7 +5,6 @@ Work postponed for later. Remove an item in the pull request that completes it.
 ## Wazuh installation
 
 - Check Sigma rules, YAML decoders and rule testing in the Wazuh 5 documentation.
-- Shorten data retention, because the disk is small and raw events will be on.
 - Check memory and swap use under load.
 
 ## Group Policy
@@ -15,6 +14,7 @@ Work postponed for later. Remove an item in the pull request that completes it.
 ## Wazuh agents
 
 - Detect changes to `authorized_keys` on the Wazuh server (T1098.004).
+- Turn on raw event indexing, with Ansible if possible.
 - Close ports 1514 and 1515 if Wazuh 5 agents do not need them.
 
 ## Repository

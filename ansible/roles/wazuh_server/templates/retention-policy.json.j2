@@ -1,0 +1,43 @@
+{
+  "policy": {
+    "policy_id": "{{ item.policy }}",
+    "description": "Managed by Ansible. Rollover after {{ item.rollover }}, delete after {{ item.delete }}.",
+    "last_updated_time": {{ wazuh_server_retention_updated }},
+    "schema_version": 1,
+    "default_state": "hot",
+    "states": [
+      {
+        "name": "hot",
+        "actions": [
+          {
+            "retry": {"count": 3, "backoff": "exponential", "delay": "1m"},
+            "rollover": {
+              "min_index_age": "{{ item.rollover }}",
+              "min_doc_count": 200000000,
+              "min_primary_shard_size": "20gb"
+            }
+          }
+        ],
+        "transitions": [
+          {"state_name": "delete", "conditions": {"min_index_age": "{{ item.delete }}"}}
+        ]
+      },
+      {
+        "name": "delete",
+        "actions": [
+          {
+            "retry": {"count": 3, "backoff": "exponential", "delay": "1m"},
+            "delete": {}
+          }
+        ],
+        "transitions": []
+      }
+    ],
+    "ism_template": [
+      {
+        "index_patterns": [".ds-{{ item.stream }}-*", "{{ item.stream }}*"],
+        "priority": 0
+      }
+    ]
+  }
+}
